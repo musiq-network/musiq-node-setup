@@ -15,7 +15,7 @@ log() { echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] [musiq-agent] $*"; }
 [ -f "$KEY" ] || { log "No node key at $KEY — run the installer."; exit 1; }
 
 BYPASS=()
-[ -n "${MUSIQ_BYPASS:-}" ] && BYPASS=(-H "x-vercel-protection-bypass: ${MUSIQ_BYPASS}")
+if [ -n "${MUSIQ_BYPASS:-}" ]; then BYPASS=(-H "x-vercel-protection-bypass: ${MUSIQ_BYPASS}"); fi
 
 for attempt in 1 2 3 4 5; do
   # The exact bytes of BODY are what gets signed (Ed25519, raw message).

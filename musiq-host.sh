@@ -34,7 +34,7 @@ load_config() {
   API_BASE="${MUSIQ_API_BASE:?MUSIQ_API_BASE missing in host.env}"
   HOST_KEY="${MUSIQ_HOST_API_KEY:?MUSIQ_HOST_API_KEY missing in host.env}"
   BYPASS=()
-  [ -n "${MUSIQ_BYPASS:-}" ] && BYPASS=(-H "x-vercel-protection-bypass: ${MUSIQ_BYPASS}")
+  if [ -n "${MUSIQ_BYPASS:-}" ]; then BYPASS=(-H "x-vercel-protection-bypass: ${MUSIQ_BYPASS}"); fi
 }
 
 need_root() { [ "$(id -u)" -eq 0 ] || error "Run as root (sudo)."; }
@@ -60,7 +60,7 @@ cmd_setup() {
   {
     echo "MUSIQ_API_BASE=$base"
     echo "MUSIQ_HOST_API_KEY=$key"
-    [ -n "${MUSIQ_BYPASS:-}" ] && echo "MUSIQ_BYPASS=$MUSIQ_BYPASS"
+    if [ -n "${MUSIQ_BYPASS:-}" ]; then echo "MUSIQ_BYPASS=$MUSIQ_BYPASS"; fi
     echo "MUSIQ_PARALLEL=${MUSIQ_PARALLEL:-16}"
   } > "$HOST_DIR/host.env"
   chmod 600 "$HOST_DIR/host.env"
@@ -177,7 +177,7 @@ cmd_heartbeat() {
   export BYPASS_HEADER="${MUSIQ_BYPASS:-}"
   local failed
   failed=$(echo "$ids" | xargs -P "${MUSIQ_PARALLEL:-16}" -I{} bash -c \
-    'BYPASS=(); [ -n "$BYPASS_HEADER" ] && BYPASS=(-H "x-vercel-protection-bypass: $BYPASS_HEADER"); beat_one "$1" >/dev/null 2>&1 || echo x' _ {} | grep -c x || true)
+    'BYPASS=(); if [ -n "$BYPASS_HEADER" ]; then BYPASS=(-H "x-vercel-protection-bypass: $BYPASS_HEADER"); fi; beat_one "$1" >/dev/null 2>&1 || echo x' _ {} | grep -c x || true)
   log "Heartbeats sent for $total node(s); $((total - failed)) ok, $failed failed."
   [ "$failed" -eq 0 ]
 }

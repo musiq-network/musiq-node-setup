@@ -61,7 +61,7 @@ if [ -n "$HOST_LICENSE_ID" ]; then
 elif [ -z "$LICENSE_KEY" ] && [ -f "$AGENT_DIR/license.key" ]; then
   EXISTING=$(cat "$AGENT_DIR/license.key")
   read -rp "Existing license ${EXISTING:0:8}… found. Re-use it? [Y/n]: " REUSE
-  [[ "${REUSE:-Y}" =~ ^[Yy]$ ]] && LICENSE_KEY="$EXISTING"
+  if [[ "${REUSE:-Y}" =~ ^[Yy]$ ]]; then LICENSE_KEY="$EXISTING"; fi
 fi
 if [ -z "$HOST_LICENSE_ID" ]; then
   if [ -z "$LICENSE_KEY" ]; then
@@ -81,9 +81,9 @@ PUBKEY=$(openssl pkey -in "$AGENT_DIR/node.key.new" -pubout -outform DER | tail 
 # ---- activate ---------------------------------------------------------------------
 info "Activating license $LABEL with $API_BASE"
 AUTH=()
-[ -n "${MUSIQ_HOST_API_KEY:-}" ] && AUTH=(-H "X-ACCESS-KEY: ${MUSIQ_HOST_API_KEY}")
+if [ -n "${MUSIQ_HOST_API_KEY:-}" ]; then AUTH=(-H "X-ACCESS-KEY: ${MUSIQ_HOST_API_KEY}"); fi
 BYPASS=()
-[ -n "${MUSIQ_BYPASS:-}" ] && BYPASS=(-H "x-vercel-protection-bypass: ${MUSIQ_BYPASS}")
+if [ -n "${MUSIQ_BYPASS:-}" ]; then BYPASS=(-H "x-vercel-protection-bypass: ${MUSIQ_BYPASS}"); fi
 if [ -n "$HOST_LICENSE_ID" ]; then
   BODY=$(jq -cn --arg id "$HOST_LICENSE_ID" --arg p "$PUBKEY" --arg v "$AGENT_VERSION" \
     '{licenseId:$id, nodePublicKey:$p, agentVersion:$v}')
